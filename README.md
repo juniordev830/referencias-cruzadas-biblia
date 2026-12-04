@@ -6,7 +6,7 @@ Busca por livro, capítulo e versículo, grafo navegável, temas, favoritos, his
 
 ## Como executar
 
-Requisitos: Node.js 24 e npm. Para a concordância, Python 3.12 também é necessário.
+Requisitos: Node.js 24 e npm. O projeto não precisa de servidor Python.
 
 ```bash
 npm ci
@@ -30,7 +30,7 @@ A seleção inicial contém 29 ligações. Ausência de resultado não significa
 
 ## Arquitetura e fontes
 
-A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. Os dados pessoais dos recursos que exigem persistência usam armazenamento local do navegador. A concordância possui API FastAPI e índice local em `backend/`.
+A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. Os dados pessoais dos recursos que exigem persistência usam armazenamento local do navegador. Quando a gravação detecta que outra aba já alterou os mesmos dados, esta aba mantém as suas alterações apenas até fechar ou recarregar e avisa que não foram salvas. Navegadores com Web Locks também impedem gravações simultâneas entre as abas do aplicativo; em outros navegadores, prefira usar uma aba de cada vez.
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
 
