@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { books } from './canon.ts';
 import { download } from './download.ts';
 import { connections, exportLinks, key, label, parseSavedPassages, related, sourceLink, themes, validate } from './links.ts';
@@ -20,7 +20,17 @@ export default function App() {
   const favorite = favorites.some(item => key(item) === key(current));
   const height = Math.max(110, nodes.length * 49 + 24);
 
-  function open(passage: Passage) {
+  const passageTitle = useRef<HTMLHeadingElement>(null);
+  const focusOnOpen = useRef(false);
+
+  useEffect(() => {
+    if (!focusOnOpen.current) return;
+    focusOnOpen.current = false;
+    passageTitle.current?.focus();
+  }, [current]);
+
+  function open(passage: Passage, focusHeading = false) {
+    focusOnOpen.current = focusHeading;
     setIssue('');
     setCurrent(passage);
     setDraft({
@@ -56,7 +66,7 @@ export default function App() {
         </select></label>
       </section>
       <section className="panel stack" id="passagem" tabIndex={-1}>
-        <div className="row between"><h2>{label(current)}</h2>
+        <div className="row between"><h2 ref={passageTitle} tabIndex={-1}>{label(current)}</h2>
           <button aria-pressed={favorite} onClick={() => setFavorites(previous => favorite
             ? previous.filter(item => key(item) !== key(current)) : [...previous, current])}>Favorito</button>
         </div>
@@ -67,10 +77,10 @@ export default function App() {
             {nodes.map((item, index) => <path key={key(item)} d={'M36 ' + height / 2 + ' L65 ' + (index * 49 + 32)} />)}
           </svg>
           <strong className="graph-center">{label(current)}</strong>
-          <ul className="list graph-nodes">{nodes.map(item => <li key={key(item)}><button className="selection" onClick={() => open(item)}>{label(item)}</button></li>)}</ul>
+          <ul className="list graph-nodes">{nodes.map(item => <li key={key(item)}><button className="selection" onClick={() => open(item, true)}>{label(item)}</button></li>)}</ul>
         </div>}
         <ul className="list">{rows.map(({ connection, other }) => <li className="subtle" key={connection.id}>
-          <div className="row between"><button onClick={() => open(other)}>{label(other)}</button><span className="tag">{connection.theme}</span></div>
+          <div className="row between"><button onClick={() => open(other, true)}>{label(other)}</button><span className="tag">{connection.theme}</span></div>
           <p>{connection.note}</p><a href={sourceLink(connection)}>Conferir as duas passagens</a>
         </li>)}</ul>
         {rows.length > 0 && <button onClick={() => download('referencias-biblicas.md', exportLinks(current, rows), 'text/markdown')}>Exportar conexões</button>}
