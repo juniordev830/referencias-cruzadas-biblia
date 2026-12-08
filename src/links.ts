@@ -79,12 +79,18 @@ export const key = (passage: Passage) => [passage.book, passage.chapter, passage
 const overlaps = (a: Passage, b: Passage) =>
   a.book === b.book && a.chapter === b.chapter && a.start <= b.end && b.start <= a.end;
 
-export function related(passage: Passage, theme: string) {
-  return connections.filter(link => !theme || link.theme === theme).flatMap(link => {
+export function related(passage: Passage, theme: string, source: readonly Connection[] = connections) {
+  return source.filter(link => !theme || link.theme === theme).flatMap(link => {
     if (overlaps(link.from, passage)) return [{ connection: link, other: link.to }];
     if (overlaps(link.to, passage)) return [{ connection: link, other: link.from }];
     return [];
   });
+}
+
+export function searchConnections(passage: Passage, theme: string, source: readonly Connection[] = connections) {
+  const matches = related(passage, '', source);
+  const rows = theme ? matches.filter(({ connection }) => connection.theme === theme) : matches;
+  return { rows, hiddenByTheme: matches.length > 0 && rows.length === 0 };
 }
 
 export function sourceLink(link: Connection) {
