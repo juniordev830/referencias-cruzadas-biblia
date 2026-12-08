@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { books } from './canon.ts';
 import { download } from './download.ts';
-import { connections, exportLinks, key, label, parseSavedPassages, related, sourceLink, themes, validate } from './links.ts';
+import { connections, exportLinks, key, label, parseSavedPassages, searchConnections, sourceLink, themes, validate } from './links.ts';
 import type { Passage } from './links.ts';
 import { useLocalState } from './storage.ts';
 import { verseCounts } from './verse-counts.ts';
@@ -13,7 +13,7 @@ export default function App() {
   const [favorites, setFavorites, favoriteError] = useLocalState<Passage[]>('referencias-favoritos-v1', [], parseSavedPassages);
   const [history, setHistory, historyError] = useLocalState<Passage[]>('referencias-historico-v1', [], parseSavedPassages);
   const [issue, setIssue] = useState('');
-  const rows = related(current, theme);
+  const { rows, hiddenByTheme } = searchConnections(current, theme);
   const nodes = [...new Map(rows.map(({ other }) => [key(other), other])).values()];
   const book = books.find(item => item.code === draft.book)!;
   const maxVerse = verseCounts[draft.book]?.[Number(draft.chapter) - 1];
@@ -21,6 +21,7 @@ export default function App() {
   const height = Math.max(110, nodes.length * 49 + 24);
 
   const passageTitle = useRef<HTMLHeadingElement>(null);
+  const themeSelect = useRef<HTMLSelectElement>(null);
   const focusOnOpen = useRef(false);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function App() {
           <button className="primary">Buscar passagem</button>
           {issue && <p role="alert" className="error">{issue}</p>}
         </form>
-        <label>Tema<select value={theme} onChange={e => setTheme(e.target.value)}>
+        <label>Tema<select ref={themeSelect} value={theme} onChange={e => setTheme(e.target.value)}>
           <option value="">Todos os temas</option>{themes.map(item => <option key={item}>{item}</option>)}
         </select></label>
       </section>
@@ -71,7 +72,13 @@ export default function App() {
             ? previous.filter(item => key(item) !== key(current)) : [...previous, current])}>Favorito</button>
         </div>
         {(favoriteError || historyError) && <p role="alert" className="error">{favoriteError || historyError}</p>}
-        {!rows.length && <p className="muted">A seleção inicial ainda não tem conexões para esta passagem e tema.</p>}
+        {!rows.length && <p className="muted" role="status">{hiddenByTheme
+          ? 'O tema selecionado não tem conexões para esta passagem.'
+          : 'A seleção inicial ainda não tem conexões para esta passagem.'}</p>}
+        {hiddenByTheme && <button type="button" onClick={() => {
+          setTheme('');
+          themeSelect.current?.focus();
+        }}>Limpar filtro de tema</button>}
         {nodes.length > 0 && <div className="reference-graph" style={{ minHeight: height }} role="group" aria-label="Grafo de passagens relacionadas">
           <svg viewBox={'0 0 100 ' + height} preserveAspectRatio="none" aria-hidden="true">
             {nodes.map((item, index) => <path key={key(item)} d={'M36 ' + height / 2 + ' L65 ' + (index * 49 + 32)} />)}
