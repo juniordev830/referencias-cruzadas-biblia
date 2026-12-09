@@ -26,7 +26,7 @@ Pesquise Mateus 4:4 e explore a relação com Deuteronômio 8:3.
 
 ## Limitações
 
-A seleção inicial contém 29 ligações. Ausência de resultado não significa que a passagem não tenha relações.
+A seleção inicial contém 29 ligações. Ausência de resultado não significa que a passagem não tenha relações. Se um tema mostrar só parte das conexões cadastradas, a página mostra a contagem visível e o total. Você pode limpar o filtro sem trocar de passagem; exportar com o filtro ativo mantém apenas as conexões visíveis.
 
 ## Arquitetura e fontes
 

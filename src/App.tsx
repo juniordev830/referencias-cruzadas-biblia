@@ -13,7 +13,8 @@ export default function App() {
   const [favorites, setFavorites, favoriteError] = useLocalState<Passage[]>('referencias-favoritos-v1', [], parseSavedPassages);
   const [history, setHistory, historyError] = useLocalState<Passage[]>('referencias-historico-v1', [], parseSavedPassages);
   const [issue, setIssue] = useState('');
-  const { rows, hiddenByTheme } = searchConnections(current, theme);
+  const { rows, hiddenByTheme, totalMatches } = searchConnections(current, theme);
+  const partialTheme = rows.length > 0 && rows.length < totalMatches;
   const nodes = [...new Map(rows.map(({ other }) => [key(other), other])).values()];
   const book = books.find(item => item.code === draft.book)!;
   const maxVerse = verseCounts[draft.book]?.[Number(draft.chapter) - 1];
@@ -75,7 +76,8 @@ export default function App() {
         {!rows.length && <p className="muted" role="status">{hiddenByTheme
           ? 'O tema selecionado não tem conexões para esta passagem.'
           : 'A seleção inicial ainda não tem conexões para esta passagem.'}</p>}
-        {hiddenByTheme && <button type="button" onClick={() => {
+        {partialTheme && <p className="muted" role="status">Mostrando {rows.length} de {totalMatches} conexões para esta passagem.</p>}
+        {(hiddenByTheme || partialTheme) && <button type="button" onClick={() => {
           setTheme('');
           themeSelect.current?.focus();
         }}>Limpar filtro de tema</button>}
@@ -90,7 +92,7 @@ export default function App() {
           <div className="row between"><button onClick={() => open(other, true)}>{label(other)}</button><span className="tag">{connection.theme}</span></div>
           <p>{connection.note}</p><a href={sourceLink(connection)}>Conferir as duas passagens</a>
         </li>)}</ul>
-        {rows.length > 0 && <button onClick={() => download('referencias-biblicas.md', exportLinks(current, rows), 'text/markdown')}>Exportar conexões</button>}
+        {rows.length > 0 && <button onClick={() => download('referencias-biblicas.md', exportLinks(current, rows), 'text/markdown')}>{partialTheme ? 'Exportar conexões visíveis' : 'Exportar conexões'}</button>}
       </section>
     </div>
     <aside className="stack">
