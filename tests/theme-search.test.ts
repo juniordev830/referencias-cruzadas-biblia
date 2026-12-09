@@ -10,12 +10,24 @@ const sample: Connection = {
 };
 
 test('distingue um resultado ocultado pelo filtro de uma passagem sem conexões', () => {
-  assert.deepEqual(searchConnections(passage, themes[1], [sample]), { rows: [], hiddenByTheme: true });
-  assert.deepEqual(searchConnections({ ...passage, chapter: 2 }, themes[1], [sample]), { rows: [], hiddenByTheme: false });
+  assert.deepEqual(searchConnections(passage, themes[1], [sample]), { rows: [], hiddenByTheme: true, totalMatches: 1 });
+  assert.deepEqual(searchConnections({ ...passage, chapter: 2 }, themes[1], [sample]), { rows: [], hiddenByTheme: false, totalMatches: 0 });
 });
 
 test('mantém as conexões sobrepostas, filtradas ou sem filtro', () => {
-  const expected = { rows: [{ connection: sample, other }], hiddenByTheme: false };
+  const expected = { rows: [{ connection: sample, other }], hiddenByTheme: false, totalMatches: 1 };
   assert.deepEqual(searchConnections(passage, themes[0], [sample]), expected);
   assert.deepEqual(searchConnections(passage, '', [sample]), expected);
+});
+
+test('informa o total para distinguir o recorte parcial da lista completa', () => {
+  const extra: Connection = { ...sample, id: 'outra-ficticia', theme: themes[1] };
+  const source = [sample, extra];
+  assert.deepEqual(searchConnections(passage, themes[0], source), {
+    rows: [{ connection: sample, other }], hiddenByTheme: false, totalMatches: 2,
+  });
+  assert.deepEqual(searchConnections(passage, '', source), {
+    rows: [{ connection: sample, other }, { connection: extra, other }],
+    hiddenByTheme: false, totalMatches: 2,
+  });
 });
