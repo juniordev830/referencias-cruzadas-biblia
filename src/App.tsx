@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { books } from './canon.ts';
 import { download } from './download.ts';
-import { connections, exportLinks, key, label, parseSavedPassages, searchConnections, sourceLink, themes, validate } from './links.ts';
+import { connections, exportLinks, key, label, parseSavedPassages, passageAddress, passageFromSearch, searchConnections, sourceLink, themes, validate } from './links.ts';
 import type { Passage } from './links.ts';
 import { useLocalState } from './storage.ts';
 import { verseCounts } from './verse-counts.ts';
 
+function makeDraft(passage: Passage) {
+  return {
+    book: passage.book, chapter: String(passage.chapter), verse: String(passage.start),
+    end: passage.end === passage.start ? '' : String(passage.end),
+  };
+}
+
 export default function App() {
-  const [draft, setDraft] = useState({ book: 'MT', chapter: '4', verse: '4', end: '' });
-  const [current, setCurrent] = useState<Passage>(connections[0].from);
+  const [current, setCurrent] = useState(() => passageFromSearch(window.location.search));
+  const [draft, setDraft] = useState(() => makeDraft(current));
   const [theme, setTheme] = useState('');
   const [favorites, setFavorites, favoriteError] = useLocalState<Passage[]>('referencias-favoritos-v1', [], parseSavedPassages);
   const [history, setHistory, historyError] = useLocalState<Passage[]>('referencias-historico-v1', [], parseSavedPassages);
@@ -26,6 +33,12 @@ export default function App() {
   const focusOnOpen = useRef(false);
 
   useEffect(() => {
+    const href = window.location.href;
+    const updated = passageAddress(href, current);
+    if (href !== updated) window.history.replaceState(window.history.state, '', updated);
+  }, [current]);
+
+  useEffect(() => {
     if (!focusOnOpen.current) return;
     focusOnOpen.current = false;
     passageTitle.current?.focus();
@@ -35,10 +48,7 @@ export default function App() {
     focusOnOpen.current = focusHeading;
     setIssue('');
     setCurrent(passage);
-    setDraft({
-      book: passage.book, chapter: String(passage.chapter), verse: String(passage.start),
-      end: passage.end === passage.start ? '' : String(passage.end),
-    });
+    setDraft(makeDraft(passage));
     setHistory(previous => [passage, ...previous.filter(item => key(item) !== key(passage))].slice(0, 12));
   }
 

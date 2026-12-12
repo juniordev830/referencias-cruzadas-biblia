@@ -57,6 +57,26 @@ export function validate(passage: Passage) {
   return '';
 }
 
+export function passageFromSearch(search: string): Passage {
+  const values = new URLSearchParams(search).getAll('passagem');
+  const code = values[0]?.toUpperCase();
+  if (values.length === 1 && code && /^[A-Z0-9]+\.[1-9]\d*\.[1-9]\d*(?:-[1-9]\d*)?$/.test(code)) {
+    const passage = fromCode(code);
+    if (validate(passage) === '') return passage;
+  }
+  return connections[0].from;
+}
+
+export function passageAddress(href: string, passage: Passage): string {
+  const range = passage.start === passage.end ? String(passage.start) : passage.start + '-' + passage.end;
+  const code = [passage.book, passage.chapter, range].join('.');
+  const url = new URL(href);
+  const values = url.searchParams.getAll('passagem');
+  if (values.length === 1 && values[0] === code) return href;
+  url.searchParams.set('passagem', code);
+  return url.href;
+}
+
 function isSavedPassage(value: unknown): value is Passage {
   if (!value || typeof value !== 'object') return false;
   const passage = value as Passage;
