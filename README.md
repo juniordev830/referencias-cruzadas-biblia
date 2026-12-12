@@ -24,6 +24,10 @@ npm run build
 
 Pesquise Mateus 4:4 e explore a relação com Deuteronômio 8:3.
 
+Copie o endereço da página para compartilhar a passagem exibida, inclusive intervalos.
+O link não inclui favoritos, histórico ou o filtro de tema. Se a passagem do endereço
+for inválida, a página abre a referência inicial (Mateus 4:4).
+
 ## Limitações
 
 A seleção inicial contém 29 ligações. Ausência de resultado não significa que a passagem não tenha relações. Se um tema mostrar só parte das conexões cadastradas, a página mostra a contagem visível e o total. Você pode limpar o filtro sem trocar de passagem; exportar com o filtro ativo mantém apenas as conexões visíveis.
