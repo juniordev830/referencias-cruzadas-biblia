@@ -24,8 +24,9 @@ npm run build
 
 Pesquise Mateus 4:4 e explore a relação com Deuteronômio 8:3.
 
-Copie o endereço da página para compartilhar a passagem exibida, inclusive intervalos.
-O link não inclui favoritos, histórico ou o filtro de tema. Se a passagem do endereço
+Use **Copiar link da passagem** para compartilhar a referência exibida, inclusive
+intervalos. Se o navegador bloquear a cópia, copie o endereço da página manualmente.
+O botão copia um link apenas com a referência, sem parâmetros extras, favoritos, histórico ou filtro de tema. Se a passagem do endereço
 for inválida, a página abre a referência inicial (Mateus 4:4).
 
 ## Limitações

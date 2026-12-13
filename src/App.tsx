@@ -20,6 +20,8 @@ export default function App() {
   const [favorites, setFavorites, favoriteError] = useLocalState<Passage[]>('referencias-favoritos-v1', [], parseSavedPassages);
   const [history, setHistory, historyError] = useLocalState<Passage[]>('referencias-historico-v1', [], parseSavedPassages);
   const [issue, setIssue] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
+  const copyAttempt = useRef(0);
   const { rows, hiddenByTheme, totalMatches } = searchConnections(current, theme);
   const partialTheme = rows.length > 0 && rows.length < totalMatches;
   const nodes = [...new Map(rows.map(({ other }) => [key(other), other])).values()];
@@ -44,7 +46,26 @@ export default function App() {
     passageTitle.current?.focus();
   }, [current]);
 
+  async function copyPassageLink() {
+    const attempt = ++copyAttempt.current;
+    setCopyStatus('');
+    let message = 'Link copiado.';
+    try {
+      const address = new URL(window.location.href);
+      address.search = '';
+      address.hash = '';
+      address.username = '';
+      address.password = '';
+      await navigator.clipboard.writeText(passageAddress(address.href, current));
+    } catch {
+      message = 'Não foi possível copiar. Para compartilhar, copie o endereço da página.';
+    }
+    if (attempt === copyAttempt.current) setCopyStatus(message);
+  }
+
   function open(passage: Passage, focusHeading = false) {
+    copyAttempt.current++;
+    setCopyStatus('');
     focusOnOpen.current = focusHeading;
     setIssue('');
     setCurrent(passage);
@@ -81,6 +102,10 @@ export default function App() {
         <div className="row between"><h2 ref={passageTitle} tabIndex={-1}>{label(current)}</h2>
           <button aria-pressed={favorite} onClick={() => setFavorites(previous => favorite
             ? previous.filter(item => key(item) !== key(current)) : [...previous, current])}>Favorito</button>
+        </div>
+        <div className="row">
+          <button type="button" onClick={copyPassageLink}>Copiar link da passagem</button>
+          <span role="status">{copyStatus}</span>
         </div>
         {(favoriteError || historyError) && <p role="alert" className="error">{favoriteError || historyError}</p>}
         {!rows.length && <p className="muted" role="status">{hiddenByTheme
