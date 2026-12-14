@@ -109,8 +109,10 @@ export function related(passage: Passage, theme: string, source: readonly Connec
 
 export function searchConnections(passage: Passage, theme: string, source: readonly Connection[] = connections) {
   const matches = related(passage, '', source);
+  const themeCounts = Object.fromEntries(themes.map(item => [item, 0])) as Record<Theme, number>;
+  for (const { connection } of matches) themeCounts[connection.theme]++;
   const rows = theme ? matches.filter(({ connection }) => connection.theme === theme) : matches;
-  return { rows, hiddenByTheme: matches.length > 0 && rows.length === 0, totalMatches: matches.length };
+  return { rows, hiddenByTheme: matches.length > 0 && rows.length === 0, totalMatches: matches.length, themeCounts };
 }
 
 export function sourceLink(link: Connection) {

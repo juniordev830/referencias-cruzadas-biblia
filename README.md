@@ -31,6 +31,8 @@ for inválida, a página abre a referência inicial (Mateus 4:4).
 
 ## Limitações
 
+O seletor **Tema** mostra quantas conexões da passagem atual há em cada tema, mesmo com um filtro escolhido. Um tema com zero resultados continua selecionável para que o filtro possa ser mantido ao navegar para outra passagem.
+
 A seleção inicial contém 29 ligações. Ausência de resultado não significa que a passagem não tenha relações. Se um tema mostrar só parte das conexões cadastradas, a página mostra a contagem visível e o total. Você pode limpar o filtro sem trocar de passagem; exportar com o filtro ativo mantém apenas as conexões visíveis.
 
 ## Arquitetura e fontes
