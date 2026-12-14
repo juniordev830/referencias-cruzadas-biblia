@@ -22,7 +22,7 @@ export default function App() {
   const [issue, setIssue] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const copyAttempt = useRef(0);
-  const { rows, hiddenByTheme, totalMatches } = searchConnections(current, theme);
+  const { rows, hiddenByTheme, totalMatches, themeCounts } = searchConnections(current, theme);
   const partialTheme = rows.length > 0 && rows.length < totalMatches;
   const nodes = [...new Map(rows.map(({ other }) => [key(other), other])).values()];
   const book = books.find(item => item.code === draft.book)!;
@@ -95,7 +95,8 @@ export default function App() {
           {issue && <p role="alert" className="error">{issue}</p>}
         </form>
         <label>Tema<select ref={themeSelect} value={theme} onChange={e => setTheme(e.target.value)}>
-          <option value="">Todos os temas</option>{themes.map(item => <option key={item}>{item}</option>)}
+          <option value="">Todos os temas ({totalMatches})</option>
+          {themes.map(item => <option key={item} value={item}>{item} ({themeCounts[item]})</option>)}
         </select></label>
       </section>
       <section className="panel stack" id="passagem" tabIndex={-1}>
