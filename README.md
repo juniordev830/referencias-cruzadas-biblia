@@ -22,7 +22,18 @@ npm run build
 
 ## Exemplo de uso
 
-Pesquise Mateus 4:4 e explore a relação com Deuteronômio 8:3.
+Em uma janela privativa, abra o app e experimente o fluxo sem misturar
+o exemplo com os seus favoritos:
+
+1. Na passagem inicial **Mateus 4:4**, confira **Todos os temas (1)**.
+   A conexão leva a **Deuteronômio 8:3**, no tema **Lei e deserto**.
+2. Troque para **Promessa e fé (0)**. A passagem continua em Mateus 4:4;
+   a mensagem indica que o tema não tem conexões ali, não que a passagem
+   esteja sem relações. Use **Limpar filtro de tema** para voltar à lista.
+3. Clique em **Exportar conexões**. O arquivo `referencias-biblicas.md`
+   lista a passagem atual e a relação exibida. Ele não é um backup dos
+   seus favoritos ou do histórico. Use o botão de Deuteronômio 8:3 no
+   grafo para navegar até a passagem relacionada.
 
 Use **Copiar link da passagem** para compartilhar a referência exibida, inclusive
 intervalos. Se o navegador bloquear a cópia, copie o endereço da página manualmente.
