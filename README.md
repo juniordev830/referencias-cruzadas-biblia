@@ -33,7 +33,10 @@ o exemplo com os seus favoritos:
 3. Clique em **Exportar conexões**. O arquivo `referencias-biblicas.md`
    lista a passagem atual e a relação exibida. Ele não é um backup dos
    seus favoritos ou do histórico. Use o botão de Deuteronômio 8:3 no
-   grafo para navegar até a passagem relacionada.
+   grafo para navegar até a passagem relacionada. Para compartilhar uma lista
+   enxuta, use **Exportar só referências**: o arquivo contém a passagem em
+   estudo e cada referência visível uma única vez, sem temas, notas ou links.
+   Com o filtro ativo, a lista respeita o tema escolhido.
 
 Use **Copiar link da passagem** para compartilhar a referência exibida, inclusive
 intervalos. Se o navegador bloquear a cópia, copie o endereço da página manualmente.

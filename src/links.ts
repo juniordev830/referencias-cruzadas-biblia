@@ -124,3 +124,10 @@ export function exportLinks(passage: Passage, rows: ReturnType<typeof related>):
     '- ' + label(other) + ' · ' + connection.theme + '. ' + connection.note + ' [Comparar textos](' + sourceLink(connection) + ')',
   ).join('\n') + '\n';
 }
+
+export function exportReferencesOnly(passage: Passage, rows: ReturnType<typeof related>): string {
+  const references = new Map<string, string>();
+  for (const { other } of rows) references.set(key(other), label(other));
+  const lines = [...references.values()].map(reference => '- ' + reference);
+  return ['# Referências de ' + label(passage), '', ...lines, ''].join('\n');
+}

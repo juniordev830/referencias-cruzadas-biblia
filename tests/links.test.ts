@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { books } from '../src/canon.ts';
-import { connections, exportLinks, label, parseSavedPassages, related, sourceLink, validate } from '../src/links.ts';
+import { connections, exportLinks, exportReferencesOnly, label, parseSavedPassages, related, sourceLink, validate } from '../src/links.ts';
 import { verseCounts } from '../src/verse-counts.ts';
 
 test('carrega referências válidas e rejeita listas com registros inválidos', () => {
@@ -38,4 +38,14 @@ test('todas as ligações apontam para versos válidos e para a comparação das
 test('exportação inclui referência, tema e fonte', () => {
   const passage = connections[0].from;
   assert.match(exportLinks(passage, related(passage, '')), /Mateus 4:4[\s\S]+Deuteronômio 8:3[\s\S]+Lei e deserto[\s\S]+biblegateway/);
+});
+
+test('exportação enxuta contém somente referências visíveis sem duplicatas', () => {
+  const passage = { book: 'MT', chapter: 4, start: 4, end: 4 };
+  const rows = related(passage, 'Lei e deserto');
+  assert.equal(rows.length, 1);
+  assert.equal(exportReferencesOnly(passage, [...rows, ...rows]),
+    '# Referências de Mateus 4:4\n\n- Deuteronômio 8:3\n');
+  assert.equal(exportReferencesOnly(passage, related(passage, 'Promessa e fé')),
+    '# Referências de Mateus 4:4\n\n');
 });

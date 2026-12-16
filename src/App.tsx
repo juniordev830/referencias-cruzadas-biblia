@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { books } from './canon.ts';
 import { download } from './download.ts';
-import { connections, exportLinks, key, label, parseSavedPassages, passageAddress, passageFromSearch, searchConnections, sourceLink, themes, validate } from './links.ts';
+import { connections, exportLinks, exportReferencesOnly, key, label, parseSavedPassages, passageAddress, passageFromSearch, searchConnections, sourceLink, themes, validate } from './links.ts';
 import type { Passage } from './links.ts';
 import { useLocalState } from './storage.ts';
 import { verseCounts } from './verse-counts.ts';
@@ -128,7 +128,10 @@ export default function App() {
           <div className="row between"><button onClick={() => open(other, true)}>{label(other)}</button><span className="tag">{connection.theme}</span></div>
           <p>{connection.note}</p><a href={sourceLink(connection)}>Conferir as duas passagens</a>
         </li>)}</ul>
-        {rows.length > 0 && <button onClick={() => download('referencias-biblicas.md', exportLinks(current, rows), 'text/markdown')}>{partialTheme ? 'Exportar conexões visíveis' : 'Exportar conexões'}</button>}
+        {rows.length > 0 && <div className="row">
+          <button onClick={() => download('referencias-biblicas.md', exportLinks(current, rows), 'text/markdown')}>{partialTheme ? 'Exportar conexões visíveis' : 'Exportar conexões'}</button>
+          <button onClick={() => download('somente-referencias-biblicas.md', exportReferencesOnly(current, rows), 'text/markdown')}>Exportar só referências</button>
+        </div>}
       </section>
     </div>
     <aside className="stack">
