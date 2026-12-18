@@ -49,6 +49,34 @@ O seletor **Tema** mostra quantas conexões da passagem atual há em cada tema, 
 
 A seleção inicial contém 29 ligações. Ausência de resultado não significa que a passagem não tenha relações. Se um tema mostrar só parte das conexões cadastradas, a página mostra a contagem visível e o total. Você pode limpar o filtro sem trocar de passagem; exportar com o filtro ativo mantém apenas as conexões visíveis.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+A interface consulta as conexões cadastradas, guarda favoritos e histórico no navegador e permite baixar o resultado. A exportação de conexões não é um backup do progresso.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    A("Busca, grafo e filtros<br/>src/App.tsx")
+    L("Conexões, passagem e exportação<br/>src/links.ts")
+    C("Catálogo dos livros<br/>src/canon.ts")
+    V("Quantidade de versículos<br/>src/verse-counts.ts")
+    S("Favoritos e histórico no navegador<br/>src/storage.ts")
+    D("Download do relatório<br/>src/download.ts")
+    A -->|"valida, busca e formata conexões"| L
+    L -->|"identifica os livros"| C
+    L -->|"valida limites de capítulo e versículo"| V
+    A -->|"carrega e salva as passagens"| S
+    A -->|"baixa o resultado preparado"| D
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class A,L,C,V,S,D card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e dados: [`src/App.tsx`](src/App.tsx) · [`src/links.ts`](src/links.ts) · [`src/canon.ts`](src/canon.ts) · [`src/verse-counts.ts`](src/verse-counts.ts) · [`src/storage.ts`](src/storage.ts) · [`src/download.ts`](src/download.ts).
+
 ## Arquitetura e fontes
 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. Os dados pessoais dos recursos que exigem persistência usam armazenamento local do navegador. Quando a gravação detecta que outra aba já alterou os mesmos dados, esta aba mantém as suas alterações apenas até fechar ou recarregar e avisa que não foram salvas. Navegadores com Web Locks também impedem gravações simultâneas entre as abas do aplicativo; em outros navegadores, prefira usar uma aba de cada vez.
