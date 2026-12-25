@@ -1,0 +1,10 @@
+Contagens de versículos derivadas da Bíblia Livre porbr2018.
+© 2018 Diego Santos, Mario Sérgio e Marco Teles.
+Site dos autores: https://sites.google.com/site/biblialivre/
+Edição de referência: porbr2018 (2018).
+Fonte: https://ebible.org/details.php?id=porbr2018
+Licença original indicada pelo distribuidor: CC Atribuição 3.0 Brasil
+https://creativecommons.org/licenses/by/3.0/br/
+Adaptação: somente extração das contagens numéricas de versículos por capítulo.
+Nenhum texto bíblico incluído na aplicação. A licença MIT do código não altera
+os termos dos dados derivados.

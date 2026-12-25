@@ -45,11 +45,11 @@ export function useLocalState<T>(key: string, fallback: T, decode: (raw: string)
       if (active) setError('O navegador impediu o armazenamento. As alterações podem se perder ao fechar a página.');
     };
 
-    // Serialize cooperating tabs in browsers with Web Locks. The comparison also
-    // detects an already saved change in browsers without that API.
+    // Serialize cooperating tabs. Without Web Locks, a comparison followed by
+    // a write is not atomic; keep edits in memory rather than risk data loss.
     try {
       if (navigator.locks) void navigator.locks.request('referencias-biblicas:' + key, persist).catch(reportFailure);
-      else persist();
+      else setError('Este navegador não oferece Web Locks. As alterações ficam nesta sessão, sem substituir os dados salvos.');
     } catch {
       reportFailure();
     }

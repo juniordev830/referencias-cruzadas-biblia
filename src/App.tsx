@@ -1,10 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { books } from './canon.ts';
 import { download } from './download.ts';
-import { connections, exportLinks, exportReferencesOnly, key, label, parseSavedPassages, passageAddress, passageFromSearch, searchConnections, sourceLink, themes, validate } from './links.ts';
+import { connections, MAX_BACKUP_BYTES, decodeBackup, encodeBackup, exportLinks, exportReferencesOnly, key, label, parseSavedPassages, passageAddress, passageFromSearch, searchConnections, sourceLink, themes, validate } from './links.ts';
 import type { Passage } from './links.ts';
 import { useLocalState } from './storage.ts';
 import { verseCounts } from './verse-counts.ts';
+
+function BackupControls({ kind, entries, restore }: { kind: 'favoritos' | 'historico'; entries: Passage[]; restore: (items: Passage[]) => void }) {
+  const [message, setMessage] = useState('');
+  const attempt = useRef(0);
+  return <div className="stack">
+    <button type="button" onClick={() => download('referencias-' + kind + '.json', encodeBackup(kind, entries), 'application/json')}>Baixar cópia de {kind === 'favoritos' ? 'favoritos' : 'histórico'}</button>
+    <label>Restaurar {kind === 'favoritos' ? 'favoritos' : 'histórico'} de uma cópia
+      <input type="file" accept=".json,application/json" onChange={async event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        const id = ++attempt.current;
+        if (!file) return;
+        try {
+          if (file.size > MAX_BACKUP_BYTES) throw new Error();
+          const items = decodeBackup(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()), kind);
+          if (id !== attempt.current) return;
+          if (!window.confirm('Substituir esta lista por ' + items.length + ' referências?')) return;
+          restore(items);
+          setMessage('Cópia carregada nesta sessão. Confira os avisos de armazenamento antes de fechar a aba.');
+        } catch {
+          if (id === attempt.current) setMessage('Cópia inválida ou acima de 8 MB. Os dados atuais foram preservados.');
+        }
+      }} />
+    </label>
+    {new TextEncoder().encode(encodeBackup(kind, entries)).byteLength > MAX_BACKUP_BYTES &&
+      <p role="alert">Lista antiga acima de 8 MB. Baixe a cópia integral; para restaurar, divida o campo entries em cópias menores mantendo version e kind.</p>}
+    <p role="status">{message}</p>
+  </div>;
+}
 
 function makeDraft(passage: Passage) {
   return {
@@ -19,6 +48,7 @@ export default function App() {
   const [theme, setTheme] = useState('');
   const [favorites, setFavorites, favoriteError] = useLocalState<Passage[]>('referencias-favoritos-v1', [], parseSavedPassages);
   const [history, setHistory, historyError] = useLocalState<Passage[]>('referencias-historico-v1', [], parseSavedPassages);
+  const [favoriteLimit, setFavoriteLimit] = useState(false);
   const [issue, setIssue] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const copyAttempt = useRef(0);
@@ -101,13 +131,21 @@ export default function App() {
       </section>
       <section className="panel stack" id="passagem" tabIndex={-1}>
         <div className="row between"><h2 ref={passageTitle} tabIndex={-1}>{label(current)}</h2>
-          <button aria-pressed={favorite} onClick={() => setFavorites(previous => favorite
-            ? previous.filter(item => key(item) !== key(current)) : [...previous, current])}>Favorito</button>
+          <button aria-pressed={favorite} onClick={() => {
+            const next = favorite ? favorites.filter(item => key(item) !== key(current)) : [...favorites, current];
+            if (!favorite && new TextEncoder().encode(encodeBackup('favoritos', next)).byteLength > MAX_BACKUP_BYTES) {
+              setFavoriteLimit(true);
+              return;
+            }
+            setFavoriteLimit(false);
+            setFavorites(next);
+          }}>Favorito</button>
         </div>
         <div className="row">
           <button type="button" onClick={copyPassageLink}>Copiar link da passagem</button>
           <span role="status">{copyStatus}</span>
         </div>
+        {favoriteLimit && <p role="alert" className="error">Limite de 8 MB para a cópia de favoritos. Baixe a lista antes de remover referências.</p>}
         {(favoriteError || historyError) && <p role="alert" className="error">{favoriteError || historyError}</p>}
         {!rows.length && <p className="muted" role="status">{hiddenByTheme
           ? 'O tema selecionado não tem conexões para esta passagem.'
@@ -126,7 +164,7 @@ export default function App() {
         </div>}
         <ul className="list">{rows.map(({ connection, other }) => <li className="subtle" key={connection.id}>
           <div className="row between"><button onClick={() => open(other, true)}>{label(other)}</button><span className="tag">{connection.theme}</span></div>
-          <p>{connection.note}</p><a href={sourceLink(connection)}>Conferir as duas passagens</a>
+          <p>{connection.note}</p><a href={sourceLink(connection)} rel="noreferrer">Conferir as duas passagens</a>
         </li>)}</ul>
         {rows.length > 0 && <div className="row">
           <button onClick={() => download('referencias-biblicas.md', exportLinks(current, rows), 'text/markdown')}>{partialTheme ? 'Exportar conexões visíveis' : 'Exportar conexões'}</button>
@@ -145,11 +183,13 @@ export default function App() {
       <section className="panel stack" id="favoritos" tabIndex={-1}>
         <h2>Favoritos</h2>
         {!favorites.length && <p className="muted">Salve uma passagem para voltar a ela.</p>}
+        <BackupControls kind="favoritos" entries={favorites} restore={setFavorites} />
         <ul className="list">{favorites.map(item => <li key={key(item)}><button className="selection" onClick={() => open(item)}>{label(item)}</button></li>)}</ul>
       </section>
       <section className="panel stack">
         <h2>Histórico de pesquisas</h2>
         {!history.length && <p className="muted">Suas buscas aparecem aqui.</p>}
+        <BackupControls kind="historico" entries={history} restore={setHistory} />
         <ul className="list">{history.map(item => <li key={key(item)}><button className="selection" onClick={() => open(item)}>{label(item)}</button></li>)}</ul>
       </section>
     </aside>

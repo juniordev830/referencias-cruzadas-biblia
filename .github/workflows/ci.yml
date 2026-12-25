@@ -20,4 +20,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Conferir avisos das dependências de runtime
+        run: |
+          for dependency in react react-dom scheduler; do
+            cmp "node_modules/$dependency/LICENSE" "public/notices/$dependency-MIT.txt"
+          done
+          cmp LICENSE public/notices/CODE-MIT.txt
+          cmp src/assets/DM-Sans-LICENSE.txt public/notices/DM-Sans-OFL.txt
       - run: npm run build
+      - run: npm audit --audit-level=moderate
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Verificar pacote reproduzível e execução extraída
+        run: |
+          python -m unittest discover -s tests -p package_test.py
+          python scripts/package.py /tmp/referencias-a.zip
+          python scripts/package.py /tmp/referencias-b.zip
+          cmp /tmp/referencias-a.zip /tmp/referencias-b.zip
+          mkdir /tmp/referencias-extraidas
+          unzip -q /tmp/referencias-a.zip -d /tmp/referencias-extraidas
+          cd /tmp/referencias-extraidas
+          npm ci
+          npm test
+          npm run build
+          npm run test:browser
+          cd "${GITHUB_WORKSPACE}"
+          diff -r dist /tmp/referencias-extraidas/dist

@@ -80,15 +80,35 @@ export function passageAddress(href: string, passage: Passage): string {
 function isSavedPassage(value: unknown): value is Passage {
   if (!value || typeof value !== 'object') return false;
   const passage = value as Passage;
-  return typeof passage.book === 'string' && titles.has(passage.book) && validate(passage) === '';
+  return Object.keys(passage).length === 4 && ['book', 'chapter', 'start', 'end'].every(field => Object.hasOwn(passage, field)) &&
+    typeof passage.book === 'string' && titles.has(passage.book) && validate(passage) === '';
 }
 
 export function parseSavedPassages(raw: string): Passage[] {
   const items: unknown = JSON.parse(raw);
-  if (!Array.isArray(items) || !items.every(isSavedPassage)) {
+  if (!Array.isArray(items) || !items.every(isSavedPassage) || new Set(items.map(key)).size !== items.length) {
     throw new Error('Formato inválido das referências salvas.');
   }
   return items;
+}
+
+export const MAX_BACKUP_BYTES = 8_000_000;
+export type BackupKind = 'favoritos' | 'historico';
+export function encodeBackup(kind: BackupKind, entries: Passage[]) {
+  return JSON.stringify({ version: 1, kind, entries });
+}
+
+export function decodeBackup(raw: string, kind: BackupKind): Passage[] {
+  if (new TextEncoder().encode(raw).byteLength > MAX_BACKUP_BYTES) throw new Error('Cópia inválida.');
+  const value: unknown = JSON.parse(raw);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Cópia inválida.');
+  const backup = value as { version?: unknown; kind?: unknown; entries?: unknown };
+  if (Object.keys(backup).length !== 3 || backup.version !== 1 || backup.kind !== kind || !Array.isArray(backup.entries)) {
+    throw new Error('Cópia inválida.');
+  }
+  const entries = parseSavedPassages(JSON.stringify(backup.entries));
+  if (kind === 'historico' && entries.length > 12) throw new Error('Cópia inválida.');
+  return entries;
 }
 
 export function label(passage: Passage) {
