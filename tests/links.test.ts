@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { books } from '../src/canon.ts';
-import { connections, exportLinks, exportReferencesOnly, label, parseSavedPassages, related, sourceLink, validate } from '../src/links.ts';
+import { connections, MAX_BACKUP_BYTES, decodeBackup, encodeBackup, exportLinks, exportReferencesOnly, label, parseSavedPassages, related, sourceLink, validate } from '../src/links.ts';
 import { verseCounts } from '../src/verse-counts.ts';
 
 test('carrega referências válidas e rejeita listas com registros inválidos', () => {
@@ -48,4 +48,31 @@ test('exportação enxuta contém somente referências visíveis sem duplicatas'
     '# Referências de Mateus 4:4\n\n- Deuteronômio 8:3\n');
   assert.equal(exportReferencesOnly(passage, related(passage, 'Promessa e fé')),
     '# Referências de Mateus 4:4\n\n');
+});
+
+test('listas salvas rejeitam duplicatas e campos extras privados', () => {
+  const entry = connections[0].from;
+  assert.throws(() => parseSavedPassages(JSON.stringify([entry, entry])), /Formato inválido/);
+  assert.throws(() => parseSavedPassages(JSON.stringify([{ ...entry, segredo: 'privado' }])), /Formato inválido/);
+});
+
+test('listas de referências salvas rejeitam objetos com campo ausente', () => {
+  assert.throws(() => parseSavedPassages('[{"book":"MT","chapter":4,"start":4}]'), /Formato inválido/);
+});
+
+
+test('cópias versionadas distinguem as listas, preservam referências e limitam histórico', () => {
+  const entries = [connections[0].from];
+  assert.deepEqual(decodeBackup(encodeBackup('favoritos', entries), 'favoritos'), entries);
+  assert.throws(() => decodeBackup(encodeBackup('favoritos', entries), 'historico'), /Cópia inválida/);
+  assert.throws(() => decodeBackup(JSON.stringify({version:2,kind:'favoritos',entries}), 'favoritos'), /Cópia inválida/);
+  assert.throws(() => decodeBackup(encodeBackup('historico', connections.slice(0,13).map(c=>c.from)), 'historico'), /Cópia inválida/);
+  assert.throws(() => decodeBackup(encodeBackup('favoritos', [...entries,...entries]), 'favoritos'), /Formato inválido/);
+});
+
+
+test('limita a leitura da cópia por bytes antes de interpretar o JSON', () => {
+  const raw = encodeBackup('favoritos', [connections[0].from]);
+  assert.deepEqual(decodeBackup(raw.padEnd(MAX_BACKUP_BYTES, ' '), 'favoritos'), [connections[0].from]);
+  assert.throws(() => decodeBackup(raw.padEnd(MAX_BACKUP_BYTES + 1, ' '), 'favoritos'), /Cópia inválida/);
 });

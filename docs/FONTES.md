@@ -10,4 +10,4 @@ Referências gerais de consulta e informação sobre traduções:
 
 As obras de referência são indicadas para consulta. Textos da SBB não foram incluídos no projeto.
 
-A numeração de versículos é derivada do arquivo VPL da Bíblia Livre porbr2018, © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/, https://ebible.org/find/details.php?id=porbr2018. As conexões são uma seleção editorial de citações e retomadas, com acesso às passagens para conferência.
+A numeração de versículos é derivada do arquivo VPL da Bíblia Livre porbr2018, © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC Atribuição 3.0 Brasil https://creativecommons.org/licenses/by/3.0/br/, conforme https://ebible.org/details.php?id=porbr2018. A adaptação consiste na extração de contagens numéricas, não no texto bíblico. Os avisos de redistribuição ficam em [public/notices](../public/notices) e são copiados ao build. React, React DOM e Scheduler têm avisos MIT incluídos; DM Sans mantém OFL. As conexões são uma seleção editorial de citações e retomadas, com acesso às passagens para conferência.
